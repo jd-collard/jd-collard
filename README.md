@@ -23,7 +23,7 @@ This is a public repository. Keep drafts and working documents elsewhere, includ
 | Field | Value |
 | --- | --- |
 | `slug` | Unique lowercase English words joined by hyphens, stable once shared |
-| `date` | Actual date of publication, YYYY-MM-DD |
+| `date` | Actual date of publication, YYYY-MM-DD. Shown in English on the homepage, in Notes, in the byline and in Read next |
 | `title`, `topic`, `description` | Plain text for readers and search previews |
 | `html` | Reviewed, trusted article body with paragraphs, h2 headings and descriptive source links. No h1, scripts, IDs reserved by the layout or forms. |
 

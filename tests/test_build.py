@@ -1,5 +1,6 @@
 """Exercise release state changes in isolation, using only invented articles."""
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -59,6 +60,21 @@ class BuildTests(unittest.TestCase):
                         self.assertIn(f'href="/notes/{items[-1]["slug"]}/"', home)
                     if len(items) == 2:
                         self.assertLess(listing.index("Example &amp; 2"), listing.index("Example &amp; 1"))
+
+    def test_visible_publication_dates(self):
+        def dates(page):
+            return re.findall(r'<time datetime="([^"]+)">([^<]+)</time>', page)
+
+        first = ("2025-03-01", "1 March 2025")
+        second = ("2025-12-28", "28 December 2025")
+        pages = render(settings(sample("one", 1), dict(sample("two", 2), date=second[0])))
+        self.assertEqual(dates(pages["index.html"]), [second])
+        self.assertEqual(dates(pages["notes/index.html"]), [second, first])
+        self.assertEqual(dates(pages["notes/one/index.html"]), [first, second])
+        self.assertEqual(dates(pages["notes/two/index.html"]), [second, first])
+        empty = render(settings())
+        for page in ("index.html", "notes/index.html", "notes/ai-agency-operating-model.html"):
+            self.assertNotIn("<time", empty[page])
 
     def test_newsletter_opt_in(self):
         url = "https://example.org/signup?a=1&b=2"

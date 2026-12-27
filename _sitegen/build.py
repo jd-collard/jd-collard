@@ -76,6 +76,15 @@ def note_url(note):
     return f'/notes/{note["slug"]}/'
 
 
+def publication_time(note):
+    """Use English month names even on a workstation with a different locale."""
+    published = date.fromisoformat(note["date"])
+    months = ("January", "February", "March", "April", "May", "June",
+              "July", "August", "September", "October", "November", "December")
+    label = f"{published.day} {months[published.month - 1]} {published.year}"
+    return f'<time datetime="{published.isoformat()}">{label}</time>'
+
+
 def featured(note, heading="h3"):
     if note:
         url = note_url(note)
@@ -86,8 +95,9 @@ def featured(note, heading="h3"):
         title = 'Finding a parking space,<br> <em>together.</em>'
         description = ("What can drivers learn from one another when parking is scarce? "
                        "A study of how agents use shared information to find an open space.")
+    when = f' {publication_time(note)}' if note else ""
     return f'''<a class="feature" href="{url}">
-        <div class="summary"><span class="micro">{subject}</span><{heading}>{title}</{heading}></div>
+        <div class="summary"><span class="micro">{subject}</span>{when}<{heading}>{title}</{heading}></div>
         <p>{description}</p>
         <div class="more">{arrow(-45)}</div>
       </a>'''
@@ -133,14 +143,12 @@ def notebook(notes):
 
 def article(note, notes):
     # The body is trusted editorial HTML reviewed with the public commit.
-    published = date.fromisoformat(note["date"])
-    display_date = f"{published.day} {published.strftime('%B %Y')}"
     body = f'''<article class="frame long">
       <div class="back"><a href="/notes/">{arrow(180)} All notes</a>
         <span class="micro">{escape(note["topic"])}</span></div>
       <h1>{escape(note["title"])}</h1>
       <div class="by"><span>By <a href="/" rel="author">Jean-David Collard, PhD</a></span>
-        <time datetime="{published.isoformat()}">{display_date}</time></div>
+        {publication_time(note)}</div>
       <div class="reading">{note["html"]}</div>
       <footer class="signature">
         <a href="/">Jean-David Collard, PhD {arrow(-45)}</a>

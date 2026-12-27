@@ -63,6 +63,14 @@ sup { vertical-align: baseline; position: relative; top: -.55em; display: inline
 .feature { display: grid; grid-template-columns: 47% minmax(0,1fr) 4cqw; align-items: center; gap: 2.4cqw; transition: opacity .15s; padding: 2.8cqw 0; border-top: var(--hair); }
 .selected .feature { padding: 1.2cqw 0 2.2cqw; border: 0; }
 .micro { display: inline-block; font: 500 clamp(12px,.96cqw,16px)/1.4 var(--mono); letter-spacing: .07em; color: var(--accent); text-transform: uppercase; }
+.feature time {
+  display: inline-block;
+  margin-inline-start: .45em;
+  font: 450 clamp(13px, 1cqw, 16px)/1.4 var(--sans);
+  color: var(--sub);
+  white-space: nowrap;
+}
+.feature time::before { content: "·"; padding-inline-end: .65em; }
 .feature h3 { margin: .65cqw 0 0; font-size: 3.64cqw; line-height: 1.04; letter-spacing: -.04em; text-wrap: balance; }
 .feature p, .liner p, .pub p { font-size: clamp(16px,1.32cqw,22px); color: var(--sub); line-height: 1.5; letter-spacing: -.01em; max-width: 58ch; }
 .feature .more { justify-self: end; width: 3.9cqw; height: 3.9cqw; border: var(--hair); border-radius: 50%; display: grid; place-items: center; font-size: 1.8cqw; }
