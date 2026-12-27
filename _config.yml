@@ -1,0 +1,6 @@
+# Pages serves prebuilt HTML from the root. Keep the build tools out of the web tree.
+exclude:
+  - _sitegen
+  - tests
+  - AGENTS.md
+  - README.md

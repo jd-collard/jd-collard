@@ -1,1 +1,40 @@
-# jd-collard
+# Jean-David Collard · jdcollard.com
+
+Revue is a static English site. The checked-in HTML at the repository root is ready for the existing GitHub Pages host. No JavaScript, database, build service, analytics or remote font provider is needed. Leave `CNAME` unchanged.
+
+## Edit and check
+
+Use Python 3.9 or later and its standard library. Run these commands from the repository root.
+
+```sh
+python3 -B _sitegen/build.py
+python3 -B -m unittest discover -s tests -p 'test_*.py'
+git diff --check HEAD
+```
+
+The layout, menu, footer and metadata are shared. Edit `_sitegen/layout.html`, the page templates in that directory, the publication data or `css/revue.css`. The paper list lives in `_sitegen/build.py`. Regenerate and review both sources and output together. The tests compare the committed output to a clean render. A manual change to a generated page will be lost on rebuild.
+
+Pages preserves the existing root, `/companies-projects.html`, `/papers-awards.html`, `/notes/` and the nested preview URL. The Jekyll exclusions in `_config.yml` keep tools and tests out of the web tree. Keep the static HTML files free of YAML front matter. The local typefaces and their licenses are under `fonts/`. The share cards in `images/share-*.png` are 1200 × 630.
+
+## Publishable content
+
+This is a public repository. Keep drafts and working documents elsewhere, including on branches. Add a note to `approved_notes` in `_sitegen/publishing.json` only after the author approves its exact public text. Each object requires the following fields.
+
+| Field | Value |
+| --- | --- |
+| `slug` | Unique lowercase English words joined by hyphens, stable once shared |
+| `date` | Actual date of publication, YYYY-MM-DD |
+| `title`, `topic`, `description` | Plain text for readers and search previews |
+| `html` | Reviewed, trusted article body with paragraphs, h2 headings and descriptive source links. No h1, scripts, IDs reserved by the layout or forms. |
+
+The generator takes the newest date first with input order as the tiebreaker. It generates `/notes/<slug>/`, its byline, Article metadata and a link to another published note when available. With no approved notes, the homepage features a published study. The empty list is available by direct URL with noindex. The first release adds Notes to the menu, homepage and sitemap. Removing an entry retires the corresponding generated page, so check inbound links before changing the list or any slug. Tests use synthetic content only in temporary directories.
+
+The legacy preview and custom 404 remain out of the sitemap and crawlable with noindex. Robots rules allow retrieval by default. No training-specific policy is imposed.
+
+## SF Signals
+
+Keep `signup_url` null until the hosted form, disclosures, confirmation flow and destination have been checked and approved. Once set to a public HTTPS signup URL, the menu links to it and a single invitation follows each article. The signup service handles consent and delivery. Nothing in this site stores email addresses or simulates confirmation. Do not link a parked domain.
+
+## How to test
+
+Serve the repository root locally with `python3 -m http.server 8000 --bind 127.0.0.1` or use a local Pages-compatible preview. At 375 and 1440 pixels, test skip navigation and the mobile menu with the keyboard, then check headings at 200% zoom. Open the featured study and its paper, expand Work entries and follow Contact. Verify direct access to `/notes/` and `/notes/ai-agency-operating-model.html`. The basic Python server uses its own error body, so open `/404.html` explicitly. On a Pages host, verify a missing nested path returns HTTP 404 with the custom design. Check social previews, source and sitemap against the final canonical URLs after a separately approved release.
