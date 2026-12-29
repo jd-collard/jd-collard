@@ -84,6 +84,21 @@ class BuildTests(unittest.TestCase):
             self.assertIn('href="https://example.org/signup?a=1&amp;b=2"', result[page])
             self.assertNotIn("<form", result[page])
 
+    def test_signals_link_is_independent_of_note_publication(self):
+        signup = "https://sfsignals.com/"
+        for notes in ([], [sample("one", 1), sample("two", 2)]):
+            pages = render(settings(*notes, signup=signup))
+            self.assertEqual("Featured research" in pages["index.html"], not notes)
+            self.assertEqual('href="/notes/"' in pages["index.html"], bool(notes))
+            for path, html in pages.items():
+                if not path.endswith(".html"):
+                    continue
+                with self.subTest(path=path, count=len(notes)):
+                    self.assertEqual(html.count(f'class="signals" href="{signup}"'), 1)
+                    self.assertEqual(html.count("Subscribe to SF Signals"), int("noindex" not in html))
+                    self.assertNotIn("<form", html)
+                    self.assertNotIn("kit.com/", html)
+
     def test_invalid_publication_fails_before_writing(self):
         n = sample("first", 1)
         for config in [settings(n, n), settings(signup="http://example.org"),

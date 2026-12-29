@@ -33,7 +33,7 @@ The legacy preview and custom 404 remain out of the sitemap and crawlable with n
 
 ## SF Signals
 
-Keep `signup_url` null until the hosted form, disclosures, confirmation flow and destination have been checked and approved. Once set to a public HTTPS signup URL, the menu links to it and a single invitation follows each article. The signup service handles consent and delivery. Nothing in this site stores email addresses or simulates confirmation. Do not link a parked domain.
+The menu links to [SF Signals](https://sfsignals.com/), where readers can choose English or French and open the appropriate Kit form. The home, Research, Work and published Notes pages also include one invitation each. The navigation link remains available when the notes list is empty. The site does not collect email addresses. Set `signup_url` to null to hide these links if the destination becomes unavailable. Verify both language routes and the privacy links before changing the approved URL.
 
 ## How to test
 
