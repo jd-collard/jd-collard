@@ -1,7 +1,10 @@
 """Build the English site as static, dependency-free HTML for the existing Pages root."""
 
+import argparse
+import hashlib
 import json
 import re
+import subprocess
 from datetime import date
 from html import escape
 from pathlib import Path
@@ -61,6 +64,10 @@ def publishing(settings):
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) or slug in seen:
             raise ValueError(f"Invalid or duplicate note slug: {slug}")
         seen.add(slug)
+        if "card_emphasis" in note:
+            emphasis = note["card_emphasis"]
+            if not emphasis.strip() or not note["title"].endswith(" " + emphasis):
+                raise ValueError(f"Card emphasis must end the title of {slug}")
         published = date.fromisoformat(note["date"])
         if published.isoformat() != note["date"]:
             raise ValueError("Use a YYYY-MM-DD publication date")
@@ -175,6 +182,33 @@ def newsletter(signup):
     </aside>'''
 
 
+def note_card(note):
+    """Use a fresh image URL when the title, topic or card design changes."""
+    fields = [note["title"], note["topic"], note.get("card_emphasis")]
+    design = hashlib.sha256((SOURCE / "cards.cjs").read_text(encoding="utf-8").encode())
+    for font in sorted((SOURCE.parent / "fonts").glob("*.woff2")):
+        design.update(font.read_bytes())
+    design.update(json.dumps(fields).encode())
+    key = design.hexdigest()[:10]
+    return f'note-{note["slug"]}-{key}'
+
+
+def prepare_cards(settings, generate):
+    """The normal build only needs the checked-in PNGs. Rendering is optional."""
+    _, notes = publishing(settings)
+    missing = []
+    for note in notes:
+        filename = f"images/share-{note_card(note)}.png"
+        if not (ROOT / filename).is_file():
+            missing.append(dict(filename=filename, title=note["title"], topic=note["topic"],
+                                emphasis=note.get("card_emphasis")))
+    if missing and not generate:
+        raise SystemExit("Missing note images. Run python3 -B _sitegen/build.py --cards")
+    if missing:
+        subprocess.run(["node", str(SOURCE / "cards.cjs")], cwd=ROOT, check=True,
+                       input=json.dumps(missing), text=True)
+
+
 def metadata(path, title, description, card, kind, note):
     url = BASE + path
     image = BASE + "/images/share-" + card + ".png"
@@ -185,7 +219,11 @@ def metadata(path, title, description, card, kind, note):
                                   image=BASE + "/images/jdc-pro.webp")
     else:
         data["author"] = AUTHOR
+    image_alt = ""
     if note:
+        label = escape(f'{note["title"]} · Jean-David Collard, PhD')
+        image_alt = (f'\n  <meta property="og:image:alt" content="{label}">'
+                     f'\n  <meta name="twitter:image:alt" content="{label}">')
         data.update(headline=note["title"], datePublished=note["date"], mainEntityOfPage=url)
     jsonld = json.dumps(data, ensure_ascii=False, indent=2).replace("<", "\\u003c")
     return f'''<link rel="canonical" href="{url}">
@@ -199,7 +237,7 @@ def metadata(path, title, description, card, kind, note):
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{escape(title)}">
   <meta name="twitter:description" content="{escape(description)}">
-  <meta name="twitter:image" content="{image}">
+  <meta name="twitter:image" content="{image}">{image_alt}
   <script type="application/ld+json">{jsonld}</script>'''
 
 
@@ -243,7 +281,7 @@ def render(settings):
     for item in notes:
         body, after = article(item, notes)
         page(note_url(item), item["title"] + " · Jean-David Collard", item["description"],
-             body, "notes", "Article", item, after)
+             body, note_card(item), "Article", item, after)
     page(PREVIEW, "AI Agency · Unfinished preview · Jean-David Collard",
          "An unfinished preview about the transition from an AI prototype to a service.",
          f'''<article class="frame long">
@@ -296,4 +334,8 @@ def build(root, settings):
 
 
 if __name__ == "__main__":
-    build(ROOT, json.loads((SOURCE / "publishing.json").read_text(encoding="utf-8")))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cards", action="store_true", help="Render missing article cards offline")
+    settings = json.loads((SOURCE / "publishing.json").read_text(encoding="utf-8"))
+    prepare_cards(settings, parser.parse_args().cards)
+    build(ROOT, settings)

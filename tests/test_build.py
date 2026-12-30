@@ -74,6 +74,25 @@ class BuildTests(unittest.TestCase):
                     if len(items) == 2:
                         self.assertLess(listing.index("Example &amp; 2"), listing.index("Example &amp; 1"))
 
+    def test_note_preview_tracks_headline_without_changing_permalink(self):
+        note = dict(sample("case", 1), title='What "A" & B Mean')
+
+        def preview(**changes):
+            page = render(settings(dict(note, **changes)))["notes/case/index.html"]
+            self.assertIn(f'rel="canonical" href="{BASE}/notes/case/"', page)
+            return re.search(r'property="og:image" content="([^"]+)"', page)[1]
+
+        image = preview()
+        self.assertIn("/images/share-note-case-", image)
+        self.assertEqual(preview(html="<p>Edited copy.</p>"), image)
+        self.assertNotEqual(preview(title="A different title"), image)
+        self.assertNotEqual(preview(topic="Design"), image)
+        self.assertNotEqual(preview(card_emphasis="B Mean"), image)
+        with self.assertRaisesRegex(ValueError, "emphasis"):
+            preview(card_emphasis="Unrelated text")
+        markup = render(settings(note))["notes/case/index.html"]
+        self.assertIn('property="og:image:alt" content="What &quot;A&quot; &amp; B Mean', markup)
+
     def test_visible_publication_dates(self):
         def dates(page):
             return re.findall(r'<time datetime="([^"]+)">([^<]+)</time>', page)

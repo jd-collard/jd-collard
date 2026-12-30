@@ -31,6 +31,14 @@ The generator takes the newest date first with input order as the tiebreaker. It
 
 The legacy preview and custom 404 remain out of the sitemap and crawlable with noindex. Robots rules allow retrieval by default. No training-specific policy is imposed.
 
+### Article link previews
+
+Only the Notes listing uses `share-notes.png`. Each article has a 1200 × 630 PNG with its full headline, byline and topic. LinkedIn, X and Article structured data reference the same file. Optionally set `card_emphasis` to the exact final words of the title to start a second line in blue italics. The HTML headline stays unchanged.
+
+When a new or revised note needs a card, run `python3 -B _sitegen/build.py --cards` from the root with Node.js, Playwright and its Chromium installed locally. To use an existing compatible Chromium executable, set `CHROMIUM_PATH`. The renderer uses the local fonts offline. Run `node --test tests/cards.test.cjs` to exercise the renderer. Ordinary builds and the Python suite still need only Python. Changes to the title, topic, emphasis, fonts or card template give the image a new URL. Commit the new PNG alongside the generated article.
+
+Check both lines at feed width and at 320 px. Confirm the full title is visible, the signature is secondary and each note has a distinct image URL. After release, re-inspect the article URL in LinkedIn Post Inspector to refresh a cached preview.
+
 ## SF Signals
 
 The menu links to [SF Signals](https://sfsignals.com/), where readers can choose English or French and open the appropriate Kit form. The home, Research, Work and published Notes pages also include one invitation each. The navigation link remains available when the notes list is empty. The site does not collect email addresses. Set `signup_url` to null to hide these links if the destination becomes unavailable. Verify both language routes and the privacy links before changing the approved URL.

@@ -1,6 +1,8 @@
 """Offline checks for the HTML and discovery files served from the repository root."""
 
+import hashlib
 import json
+import struct
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
@@ -124,6 +126,29 @@ class PublicSite(unittest.TestCase):
                 self.assertTrue(html_path(urlsplit(meta["og:image"]).path).is_file())
         for field in ("og:title", "og:description"):
             self.assertEqual(len({self.pages[p].meta[field] for p in self.indexed}), len(self.indexed))
+
+    def test_articles_share_their_own_title_cards(self):
+        if self.articles:
+            listing = self.pages["/notes/"].meta
+            self.assertEqual(listing["og:image"], SITE + "/images/share-notes.png")
+        generic = html_path("/images/share-notes.png").read_bytes()
+        images = {hashlib.sha256(generic).digest()}
+        for path in self.articles:
+            with self.subTest(path=path):
+                page = self.pages[path]
+                article = json.loads(page.scripts[0])
+                image = page.meta["og:image"]
+                self.assertEqual(article["image"], image)
+                self.assertEqual(page.meta["twitter:image"], image)
+                self.assertEqual(page.meta["og:image:alt"], page.meta["twitter:image:alt"])
+                self.assertIn(article["headline"], page.meta["og:image:alt"])
+                self.assertIn("/images/share-note-" + path.split("/")[2] + "-", image)
+                data = html_path(urlsplit(image).path).read_bytes()
+                self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertEqual(struct.unpack(">II", data[16:24]), (1200, 630))
+                digest = hashlib.sha256(data).digest()
+                self.assertNotIn(digest, images)
+                images.add(digest)
 
     def test_profile(self):
         nodes = []
