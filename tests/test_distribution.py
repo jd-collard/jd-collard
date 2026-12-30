@@ -24,6 +24,18 @@ class DistributionTests(unittest.TestCase):
             for anchor in ids:
                 self.assertIn(f'id="{anchor}"', html)
 
+    def test_published_note_permalinks(self):
+        for filename, title in {
+            "notes/own-your-intelligence/index.html": "Rent Your Models. Own Your Intelligence.",
+            "notes/persistent-ai-agents/index.html": "The Rise of Persistent AI Agents",
+        }.items():
+            with self.subTest(filename=filename):
+                page = (ROOT / filename).read_text(encoding="utf-8")
+                self.assertIn(f"<h1>{title}</h1>", page)
+                self.assertIn('rel="author">Jean-David Collard, PhD</a>', page)
+                self.assertIn('<time datetime="2026-12-30">30 December 2026</time>',
+                              page.split('<div class="reading">')[0])
+
     def test_error_page_at_arbitrary_depth(self):
         error = (ROOT / "404.html").read_text(encoding="utf-8")
         self.assertIn("Page not found", error)
@@ -58,6 +70,7 @@ class DistributionTests(unittest.TestCase):
                 menus = re.findall(r'<nav [^>]+>(.*?)</nav>', markup)
                 self.assertEqual(len(menus), 2)
                 self.assertEqual(menus[0], menus[1])
+                self.assertEqual('href="/notes/"' in menus[0], bool(settings["approved_notes"]))
 
     def test_local_typography_and_images(self):
         styles = (ROOT / "css/revue.css").read_text(encoding="utf-8")

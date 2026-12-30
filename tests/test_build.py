@@ -26,6 +26,19 @@ class BuildTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual((SOURCE.parent / path).read_text(encoding="utf-8"), content)
 
+    def test_same_day_notes_keep_editorial_order_and_link_to_each_other(self):
+        first = sample("zulu", 1)
+        second = dict(sample("alpha", 2), date=first["date"])
+        pages = render(settings(first, second))
+        cards = r'<a class="feature" href="/notes/([^/]+)/">'
+        self.assertEqual(re.findall(cards, pages["index.html"]), ["zulu"])
+        self.assertEqual(re.findall(cards, pages["notes/index.html"]), ["zulu", "alpha"])
+        for note, other in ((first, second), (second, first)):
+            article = pages[f"notes/{note['slug']}/index.html"]
+            self.assertIn(note["html"], article)
+            self.assertNotIn(other["html"], article)
+            self.assertEqual(re.findall(cards, article), [other["slug"]])
+
     def test_release_and_retirement(self):
         one, two = sample("first", 1), sample("second", 2)
         with tempfile.TemporaryDirectory() as folder:
